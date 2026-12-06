@@ -15,9 +15,23 @@
   const buyPackBtn = $("buy-pack");
   const packStatus = $("pack-status");
 
-  // Paste Stripe Payment Link here after you create it (success URL should be this site with ?pack=1).
-  const PACK_PAYMENT_URL = "";
+  // Dodo Payments static link: create a one-time $1.99 product in the dashboard, paste pdt_… here.
+  // Docs: https://docs.dodopayments.com/developer-resources/integration-guide#payment-links
+  const PACK_PRODUCT_ID = ""; // e.g. pdt_xxxxx
+  const PACK_CHECKOUT_HOST = "https://checkout.dodopayments.com"; // test: https://test.checkout.dodopayments.com
   const PACK_STORAGE_KEY = "drawslip_pack_v1";
+
+  function packPaymentUrl() {
+    if (!PACK_PRODUCT_ID) return "";
+    const redirect = encodeURIComponent(location.origin + location.pathname + "?pack=1");
+    return (
+      PACK_CHECKOUT_HOST +
+      "/buy/" +
+      encodeURIComponent(PACK_PRODUCT_ID) +
+      "?quantity=1&redirect_url=" +
+      redirect
+    );
+  }
 
   let exclusions = [];
   let lastDraw = null;
@@ -46,9 +60,9 @@
     }
     if (buyPackBtn) {
       buyPackBtn.classList.toggle("hidden", unlocked);
-      buyPackBtn.textContent = PACK_PAYMENT_URL
+      buyPackBtn.textContent = packPaymentUrl()
         ? "Buy Organizer Pack — $1.99"
-        : "Buy Organizer Pack — set payment link";
+        : "Buy Organizer Pack — set Dodo product";
     }
     if (exportPackBtn) {
       exportPackBtn.classList.toggle("hidden", !(unlocked && lastDraw && lastDraw.map));
@@ -461,20 +475,25 @@
 
   if (buyPackBtn) {
     buyPackBtn.addEventListener("click", () => {
-      if (!PACK_PAYMENT_URL) {
+      const url = packPaymentUrl();
+      if (!url) {
         showMsg(
-          "Payment link not set yet. Create a Stripe Payment Link ($1.99) with success URL ?pack=1, then paste it into assets/app.js.",
+          "Dodo product not set yet. Create a $1.99 one-time product in Dodo Payments, then paste its pdt_ id into PACK_PRODUCT_ID in assets/app.js.",
           "error"
         );
         return;
       }
-      location.href = PACK_PAYMENT_URL;
+      location.href = url;
     });
   }
 
   try {
     const params = new URLSearchParams(location.search);
-    if (params.get("pack") === "1" || params.get("pack") === "ok") {
+    const packFlag = params.get("pack");
+    const payStatus = params.get("status");
+    // Soft unlock for static-site probe: Dodo redirects with status=succeeded (+ payment_id).
+    // True fulfillment should use a verified payment.succeeded webhook when a server exists.
+    if (packFlag === "1" || packFlag === "ok" || payStatus === "succeeded") {
       setPackUnlocked();
       history.replaceState(null, "", location.pathname + location.hash);
       showMsg("Organizer Pack unlocked on this browser. Draw again to mint unbranded links, then export.", "ok");
