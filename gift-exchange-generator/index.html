@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gift Exchange Generator — No Email Required | Drawslip</title>
+  <meta name="description" content="Free gift exchange generator with no email. Randomly assign gift recipients, set exclusions, and share private links. Same Drawslip engine as our Secret Santa tool." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://secretsantaslip.com/gift-exchange-generator/" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Gift Exchange Generator — No Email Required" />
+  <meta property="og:description" content="Run an office or friend gift exchange without collecting emails. Private links, exclusions, free." />
+  <meta property="og:url" content="https://secretsantaslip.com/gift-exchange-generator/" />
+  <meta property="og:image" content="https://secretsantaslip.com/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Drawslip Gift Exchange Generator",
+    "url": "https://secretsantaslip.com/gift-exchange-generator/",
+    "applicationCategory": "UtilitiesApplication",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "A free gift exchange generator that needs no email address. Supports exclusions and private result links."
+  }
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../">Draw<span>slip</span></a>
+      <nav class="nav-links" aria-label="Site">
+        <a href="../">Secret Santa generator</a>
+        <a href="./">Gift exchange generator</a>
+        <a href="./#faq">FAQ</a>
+      </nav>
+      <div class="pill">No email · No signup</div>
+    </header>
+
+    <section class="hero" id="organizer-hero">
+      <h1>Gift exchange generator — no email needed</h1>
+      <p class="lead">A gift exchange generator randomly assigns each person one recipient so everyone buys exactly one gift. Drawslip does that without collecting email addresses or forcing anyone to create an account.</p>
+      <p class="updated">Last updated: 2026-12-06 · Same engine as our Secret Santa tool · 3–100 people</p>
+    </section>
+
+    <div class="layout" id="organizer-app">
+      <section class="panel" id="tool" aria-labelledby="setup-title">
+        <h2 id="setup-title">Run a gift exchange draw without emails</h2>
+        <p class="hint">Paste your group list, optionally block pairs who should not match, then share one private link per person.</p>
+
+        <label class="field" for="names">Names</label>
+        <textarea id="names" rows="8" placeholder="Alex&#10;Jordan&#10;Sam&#10;Taylor"></textarea>
+
+        <label class="field">Exclusions (optional)</label>
+        <div class="row">
+          <div>
+            <label class="field" for="ex-a" style="margin-top:0">Cannot give to</label>
+            <select id="ex-a"></select>
+          </div>
+          <div>
+            <label class="field" for="ex-b" style="margin-top:0">this person</label>
+            <select id="ex-b"></select>
+          </div>
+          <button type="button" class="btn btn-ghost" id="add-exclusion">Add</button>
+        </div>
+        <ul class="exclusions" id="exclusion-list"></ul>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="draw-btn">Draw gift exchange</button>
+          <button type="button" class="btn btn-ghost" id="reset-btn">Clear</button>
+        </div>
+        <div class="msg" id="setup-msg" role="status"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="links-title">
+        <h2 id="links-title">Private links for every participant</h2>
+        <p class="hint">Send links in Slack, WhatsApp, or text. Each person only sees their own recipient.</p>
+        <ul class="result-list" id="result-list"></ul>
+        <p class="empty" id="result-empty">Draw once to generate links.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost btn-small hidden" id="copy-all">Copy all links</button>
+          <button type="button" class="btn btn-ghost btn-small hidden" id="save-organizer">Copy organizer restore link</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel reveal hidden" id="recipient-view" aria-live="polite">
+      <p class="you">You are</p>
+      <p class="name" id="r-you"></p>
+      <p class="arrow">your gift exchange recipient is</p>
+      <p class="gift" id="r-gift"></p>
+      <div class="actions" style="justify-content:center;margin-top:1.5rem">
+        <a class="btn btn-ghost" href="./">Start a new draw</a>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <h2>How a no-email gift exchange works</h2>
+      <div class="steps">
+        <div class="step">
+          <strong>1 · List</strong>
+          Add everyone who is buying a gift. Use exclusions for people who should not be paired.
+        </div>
+        <div class="step">
+          <strong>2 · Assign</strong>
+          Drawslip creates a random assignment where nobody draws themselves.
+        </div>
+        <div class="step">
+          <strong>3 · Share</strong>
+          Copy private links. No mass email blast required from this site.
+        </div>
+      </div>
+    </section>
+
+    <div id="content">
+      <section class="section">
+        <h2>When to use a gift exchange generator instead of Secret Santa wording</h2>
+        <p>Some groups search for a gift exchange generator because they run year-round office swaps, birthday rotations, or non-Christmas parties. The mechanics are the same as Secret Santa: one giver, one recipient, optional exclusions, and a way to share results privately.</p>
+        <p>Drawslip keeps both labels. Use this page when your invite says “gift exchange.” Use the <a href="../">Secret Santa generator</a> when your invite uses Christmas language. Both pages share the same browser-side draw.</p>
+      </section>
+
+      <section class="section">
+        <h2>Office gift exchange without collecting work emails</h2>
+        <p>Collecting personal or work emails just to assign recipients creates friction. A no-email gift exchange generator lets the organizer keep the roster in a spreadsheet or Slack channel, paste names here, and distribute links in the same channel people already use.</p>
+        <p>Exclusions help when two people on the same team should not match, or when last year’s pairing should not repeat. Add those pairs before you draw.</p>
+      </section>
+
+      <section class="section">
+        <h2>Gift exchange vs white elephant</h2>
+        <p>A classic gift exchange assignment tells each person who they are buying for ahead of time. White elephant is usually a party game with stealing and a pile of wrapped gifts. If you only need the assignment step, Drawslip is enough. If your event is steal-style white elephant, you may not need a generator at all—unless you still want a random order of players.</p>
+      </section>
+
+      <section class="section" id="faq">
+        <h2>FAQ</h2>
+        <details class="faq" open>
+          <summary>Is this gift exchange generator free?</summary>
+          <p>Yes. Drawslip is free for groups of 3 to 100 people, with no signup and no email collection.</p>
+        </details>
+        <details class="faq">
+          <summary>Can I block two people from matching?</summary>
+          <p>Yes. Add them as an exclusion before you draw. Exclusions are mutual.</p>
+        </details>
+        <details class="faq">
+          <summary>Do participants need accounts?</summary>
+          <p>No. They only open the private link you send them.</p>
+        </details>
+        <details class="faq">
+          <summary>Is this the same as your Secret Santa tool?</summary>
+          <p>Yes. Same engine, different page title and wording for people who search for gift exchange generator no email.</p>
+        </details>
+      </section>
+
+      <section class="section">
+        <h2>Related</h2>
+        <div class="site-links">
+          <a href="../">Secret Santa generator — no email</a>
+          <a href="./#tool">Gift exchange tool</a>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Drawslip · Gift exchange generator with no email · <a href="../">Back to Secret Santa</a>
+    </footer>
+  </div>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

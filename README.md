@@ -1,7 +1,14 @@
 # Drawslip
 
-Free no-email Secret Santa generator.
+Free **secret santa generator** / **gift exchange generator** with **no email** and no signup.
 
-A static, client-side site that draws Secret Santa assignments without collecting emails. Built for the keyword **secret santa generator no email**.
+- Live (GitHub Pages): https://cnzhihao.github.io/drawslip/
+- Target custom domain: https://secretsantaslip.com/ (see `DOMAIN.md`)
+- Primary keyword: `secret santa generator no email`
 
-Open `index.html` locally or visit the GitHub Pages deployment.
+## Pages
+
+- `/` — Secret Santa generator
+- `/gift-exchange-generator/` — Gift exchange generator (same engine)
+
+Static HTML/CSS/JS only. Draws run in the browser.
