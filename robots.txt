@@ -16,4 +16,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://secretsantaslip.com/sitemap.xml
+Sitemap: https://cnzhihao.github.io/drawslip/sitemap.xml

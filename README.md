@@ -3,7 +3,7 @@
 Free **secret santa generator** / **gift exchange generator** with **no email** and no signup.
 
 - Live (GitHub Pages): https://cnzhihao.github.io/drawslip/
-- Target custom domain: https://secretsantaslip.com/ (see `DOMAIN.md`)
+- Target custom domain: https://cnzhihao.github.io/drawslip/ (see `DOMAIN.md`)
 - Primary keyword: `secret santa generator no email`
 
 ## Pages
