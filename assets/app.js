@@ -11,9 +11,49 @@
   const resultEmpty = $("result-empty");
   const copyAllBtn = $("copy-all");
   const saveOrgBtn = $("save-organizer");
+  const exportPackBtn = $("export-pack");
+  const buyPackBtn = $("buy-pack");
+  const packStatus = $("pack-status");
+
+  // Paste Stripe Payment Link here after you create it (success URL should be this site with ?pack=1).
+  const PACK_PAYMENT_URL = "";
+  const PACK_STORAGE_KEY = "drawslip_pack_v1";
 
   let exclusions = [];
   let lastDraw = null;
+
+  function hasPack() {
+    try {
+      return localStorage.getItem(PACK_STORAGE_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setPackUnlocked() {
+    try {
+      localStorage.setItem(PACK_STORAGE_KEY, "1");
+    } catch (_) {}
+    syncPackUi();
+  }
+
+  function syncPackUi() {
+    const unlocked = hasPack();
+    if (packStatus) {
+      packStatus.textContent = unlocked
+        ? "Organizer Pack unlocked on this browser — export and unbranded recipient links are on."
+        : "Organizer Pack ($1.99 once): printable export + unbranded recipient pages. Core draw stays free.";
+    }
+    if (buyPackBtn) {
+      buyPackBtn.classList.toggle("hidden", unlocked);
+      buyPackBtn.textContent = PACK_PAYMENT_URL
+        ? "Buy Organizer Pack — $1.99"
+        : "Buy Organizer Pack — set payment link";
+    }
+    if (exportPackBtn) {
+      exportPackBtn.classList.toggle("hidden", !(unlocked && lastDraw && lastDraw.map));
+    }
+  }
 
   function showMsg(text, type) {
     setupMsg.textContent = text;
@@ -134,7 +174,9 @@
   }
 
   function recipientUrl(you, giveTo, id) {
-    const payload = b64urlEncode({ v: 1, t: "r", you, giveTo, id });
+    const payloadObj = { v: 1, t: "r", you, giveTo, id };
+    if (hasPack()) payloadObj.nb = 1;
+    const payload = b64urlEncode(payloadObj);
     return location.origin + location.pathname + "#r=" + payload;
   }
 
@@ -157,6 +199,8 @@
       resultEmpty.classList.remove("hidden");
       copyAllBtn.classList.add("hidden");
       saveOrgBtn.classList.add("hidden");
+      if (exportPackBtn) exportPackBtn.classList.add("hidden");
+      syncPackUi();
       return;
     }
     resultEmpty.classList.add("hidden");
@@ -184,6 +228,7 @@
     try {
       localStorage.setItem("drawslip_last", JSON.stringify(state));
     } catch (_) {}
+    syncPackUi();
   }
 
   function showOrganizerView() {
@@ -202,6 +247,37 @@
     $("recipient-view").classList.remove("hidden");
     $("r-you").textContent = data.you;
     $("r-gift").textContent = data.giveTo;
+    const debrand = !!data.nb;
+    const topbar = document.querySelector(".topbar");
+    const footer = document.querySelector(".site-footer");
+    if (topbar) topbar.classList.toggle("hidden", debrand);
+    if (footer) footer.classList.toggle("hidden", debrand);
+    const brand = $("r-brand");
+    if (brand) brand.classList.toggle("hidden", debrand);
+  }
+
+  function exportPrintable() {
+    if (!lastDraw || !lastDraw.map || !hasPack()) return;
+    const rows = lastDraw.names
+      .map((name) => {
+        const url = recipientUrl(name, lastDraw.map[name], lastDraw.id);
+        return `<tr><td>${escapeHtml(name)}</td><td style="word-break:break-all">${escapeHtml(url)}</td></tr>`;
+      })
+      .join("");
+    const html =
+      `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Drawslip export</title>` +
+      `<style>body{font:14px/1.4 system-ui,sans-serif;padding:24px}table{border-collapse:collapse;width:100%}` +
+      `td,th{border:1px solid #ccc;padding:8px;text-align:left}h1{font-size:18px}</style></head><body>` +
+      `<h1>Private links (print or copy)</h1><p>Each person only opens their own link.</p>` +
+      `<table><thead><tr><th>Name</th><th>Private link</th></tr></thead><tbody>${rows}</tbody></table>` +
+      `<script>window.onload=function(){window.print()}<\/script></body></html>`;
+    const w = window.open("", "_blank");
+    if (!w) {
+      showMsg("Allow pop-ups to export the printable page.", "error");
+      return;
+    }
+    w.document.write(html);
+    w.document.close();
   }
 
   function restoreOrganizer(data) {
@@ -379,7 +455,34 @@
     setTimeout(() => (saveOrgBtn.textContent = "Copy organizer restore link"), 1200);
   });
 
+  if (exportPackBtn) {
+    exportPackBtn.addEventListener("click", () => exportPrintable());
+  }
+
+  if (buyPackBtn) {
+    buyPackBtn.addEventListener("click", () => {
+      if (!PACK_PAYMENT_URL) {
+        showMsg(
+          "Payment link not set yet. Create a Stripe Payment Link ($1.99) with success URL ?pack=1, then paste it into assets/app.js.",
+          "error"
+        );
+        return;
+      }
+      location.href = PACK_PAYMENT_URL;
+    });
+  }
+
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get("pack") === "1" || params.get("pack") === "ok") {
+      setPackUnlocked();
+      history.replaceState(null, "", location.pathname + location.hash);
+      showMsg("Organizer Pack unlocked on this browser. Draw again to mint unbranded links, then export.", "ok");
+    }
+  } catch (_) {}
+
   refreshExclusionSelects();
+  syncPackUi();
   window.addEventListener("hashchange", () => bootFromHash({ allowStorage: false }));
   bootFromHash({ allowStorage: true });
 })();
