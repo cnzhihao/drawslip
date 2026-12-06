@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secret Santa Generator — No Email Required | Drawslip</title>
+  <meta name="description" content="Free secret santa generator with no email and no signup. Add names, set exclusions, draw once, and share a private link with each person." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="./" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c241c;
+      --bg-mid: #14352a;
+      --panel: #f4efe4;
+      --panel-soft: #ebe4d6;
+      --ink: #142019;
+      --muted: #5a6b62;
+      --gold: #d4a84b;
+      --gold-deep: #b8892f;
+      --line: rgba(20, 32, 25, 0.12);
+      --ok: #1f6b4a;
+      --danger: #9b2c2c;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "DM Sans", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--panel);
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(212, 168, 75, 0.18), transparent 55%),
+        radial-gradient(900px 500px at -10% 20%, rgba(70, 140, 110, 0.22), transparent 50%),
+        linear-gradient(165deg, var(--bg) 0%, var(--bg-mid) 48%, #0a1c16 100%);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    a { color: var(--gold); }
+    button, input, textarea, select { font: inherit; }
+
+    .wrap {
+      width: min(1080px, calc(100% - 2rem));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 0 0.5rem;
+      opacity: 0;
+      animation: rise 0.7s ease forwards;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.35rem;
+      letter-spacing: 0.02em;
+      color: #f7f1e4;
+      text-decoration: none;
+    }
+    .brand span { color: var(--gold); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid rgba(212, 168, 75, 0.35);
+      border-radius: 999px;
+      color: #f0e2bf;
+      font-size: 0.85rem;
+      background: rgba(212, 168, 75, 0.08);
+    }
+
+    .hero {
+      padding: 2.5rem 0 1.5rem;
+      opacity: 0;
+      animation: rise 0.8s ease 0.08s forwards;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-weight: 650;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      line-height: 1.08;
+      margin: 0 0 0.85rem;
+      max-width: 14ch;
+      color: #f8f3e9;
+    }
+
+    .hero p.lead {
+      margin: 0;
+      max-width: 36rem;
+      color: rgba(244, 239, 228, 0.78);
+      font-size: 1.08rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.25rem;
+      padding: 0.5rem 0 3rem;
+      opacity: 0;
+      animation: rise 0.85s ease 0.16s forwards;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .hero h1 { max-width: none; }
+    }
+
+    .panel {
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.35rem 1.35rem 1.5rem;
+    }
+
+    .panel h2 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      margin: 0 0 0.35rem;
+    }
+
+    .hint {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    label.field {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin: 0.85rem 0 0.4rem;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      border-radius: 12px;
+      padding: 0.8rem 0.9rem;
+      color: var(--ink);
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: 2px solid rgba(212, 168, 75, 0.55);
+      border-color: transparent;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 0.5rem;
+      align-items: end;
+      margin-top: 0.35rem;
+    }
+
+    @media (max-width: 560px) {
+      .row { grid-template-columns: 1fr; }
+    }
+
+    .exclusions {
+      list-style: none;
+      margin: 0.75rem 0 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .exclusions li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--panel-soft);
+      border-radius: 999px;
+      padding: 0.35rem 0.55rem 0.35rem 0.7rem;
+      font-size: 0.88rem;
+    }
+
+    .exclusions button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0 0.15rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.15rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 0.78rem 1.2rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+      color: #1a1408;
+      box-shadow: 0 10px 24px rgba(184, 137, 47, 0.28);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .btn-small {
+      padding: 0.45rem 0.8rem;
+      font-size: 0.88rem;
+    }
+
+    .msg {
+      margin-top: 0.85rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg.error { background: #f8e2e2; color: var(--danger); }
+    .msg.ok { background: #e3f2ea; color: var(--ok); }
+
+    .result-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .result-list li {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.6rem;
+      align-items: center;
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.75rem 0.85rem;
+    }
+
+    .result-list .who {
+      font-weight: 650;
+    }
+    .result-list .meta {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0.4rem 0 0;
+    }
+
+    .reveal {
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 1.5rem 0.5rem;
+    }
+    .reveal .you {
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.4rem;
+    }
+    .reveal .name {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      margin: 0 0 1rem;
+    }
+    .reveal .arrow {
+      color: var(--gold-deep);
+      font-size: 0.95rem;
+      margin: 0 0 0.35rem;
+      animation: fade 0.45s ease both;
+    }
+    .reveal .gift {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      color: var(--ok);
+      margin: 0;
+      animation: pop 0.45s ease 0.08s both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal .arrow,
+      .reveal .gift {
+        animation: none;
+      }
+    }
+
+    .section {
+      padding: 0 0 3.5rem;
+      color: rgba(244, 239, 228, 0.86);
+    }
+    .section h2 {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      color: #f7f1e4;
+      margin: 0 0 0.75rem;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 720px) {
+      .steps { grid-template-columns: 1fr; }
+    }
+    .step {
+      border: 1px solid rgba(244, 239, 228, 0.12);
+      border-radius: 16px;
+      padding: 1rem 1.05rem;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .step strong {
+      display: block;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    details.faq {
+      border-top: 1px solid rgba(244, 239, 228, 0.12);
+      padding: 0.85rem 0;
+    }
+    details.faq:first-of-type { margin-top: 0.75rem; }
+    details.faq summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #f7f1e4;
+    }
+    details.faq p {
+      margin: 0.5rem 0 0;
+      color: rgba(244, 239, 228, 0.75);
+    }
+
+    footer {
+      padding: 0 0 2.5rem;
+      color: rgba(244, 239, 228, 0.45);
+      font-size: 0.88rem;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./">Draw<span>slip</span></a>
+      <div class="pill">No email · No signup</div>
+    </header>
+
+    <section class="hero" id="organizer-hero">
+      <h1>Secret Santa generator — no email needed</h1>
+      <p class="lead">Add your group, set who cannot draw whom, then share one private link per person. Everything stays in the browser.</p>
+    </section>
+
+    <div class="layout" id="organizer-app">
+      <section class="panel" aria-labelledby="setup-title">
+        <h2 id="setup-title">Set up the draw</h2>
+        <p class="hint">At least 3 names. One name per line.</p>
+
+        <label class="field" for="names">Names</label>
+        <textarea id="names" rows="8" placeholder="Alex&#10;Jordan&#10;Sam&#10;Taylor"></textarea>
+
+        <label class="field">Exclusions (optional)</label>
+        <div class="row">
+          <div>
+            <label class="field" for="ex-a" style="margin-top:0">Cannot give to</label>
+            <select id="ex-a"></select>
+          </div>
+          <div>
+            <label class="field" for="ex-b" style="margin-top:0">this person</label>
+            <select id="ex-b"></select>
+          </div>
+          <button type="button" class="btn btn-ghost" id="add-exclusion">Add</button>
+        </div>
+        <ul class="exclusions" id="exclusion-list"></ul>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="draw-btn">Draw Secret Santa</button>
+          <button type="button" class="btn btn-ghost" id="reset-btn">Clear</button>
+        </div>
+        <div class="msg" id="setup-msg" role="status"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="links-title">
+        <h2 id="links-title">Private links</h2>
+        <p class="hint">Copy each link and send it however you like — chat, Slack, text. The organizer view keeps every assignment; each personal link only shows that person’s match.</p>
+        <ul class="result-list" id="result-list"></ul>
+        <p class="empty" id="result-empty">Draw once to generate links.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost btn-small hidden" id="copy-all">Copy all links</button>
+          <button type="button" class="btn btn-ghost btn-small hidden" id="save-organizer">Copy organizer restore link</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel reveal hidden" id="recipient-view" aria-live="polite">
+      <p class="you">You are</p>
+      <p class="name" id="r-you"></p>
+      <p class="arrow">your Secret Santa gift goes to</p>
+      <p class="gift" id="r-gift"></p>
+      <div class="actions" style="justify-content:center;margin-top:1.5rem">
+        <a class="btn btn-ghost" href="./">Start a new draw</a>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step">
+          <strong>1 · Names</strong>
+          Type everyone in the group. Couples or teammates who should not match can be excluded.
+        </div>
+        <div class="step">
+          <strong>2 · Draw</strong>
+          We shuffle until nobody gets themselves and every exclusion holds.
+        </div>
+        <div class="step">
+          <strong>3 · Share links</strong>
+          Send one private link per person. No emails collected. No accounts.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <h2>FAQ</h2>
+      <details class="faq">
+        <summary>Is this really a no-email secret santa generator?</summary>
+        <p>Yes. Drawslip never asks for an email address. Assignments live in the link itself, so you can share results over any chat tool.</p>
+      </details>
+      <details class="faq">
+        <summary>Can people see who everyone else drew?</summary>
+        <p>A personal link only reveals that person’s match. Keep the organizer restore link private if you do not want the full list shared.</p>
+      </details>
+      <details class="faq">
+        <summary>Does this work as a gift exchange generator too?</summary>
+        <p>Yes — same flow for office gift exchanges, white elephant name draws, or any “draw names from a hat” moment. Seasonal or year-round.</p>
+      </details>
+    </section>
+
+    <footer>
+      Drawslip · Free secret santa generator with no email · Runs fully in your browser
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const namesEl = $("names");
+      const exA = $("ex-a");
+      const exB = $("ex-b");
+      const exclusionList = $("exclusion-list");
+      const setupMsg = $("setup-msg");
+      const resultList = $("result-list");
+      const resultEmpty = $("result-empty");
+      const copyAllBtn = $("copy-all");
+      const saveOrgBtn = $("save-organizer");
+
+      let exclusions = []; // [{a,b}]
+      let lastDraw = null; // {id, names, exclusions, map}
+
+      function showMsg(text, type) {
+        setupMsg.textContent = text;
+        setupMsg.className = "msg show " + type;
+      }
+      function clearMsg() {
+        setupMsg.className = "msg";
+        setupMsg.textContent = "";
+      }
+
+      function parseNames(raw) {
+        const seen = new Set();
+        const out = [];
+        String(raw || "")
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .forEach((name) => {
+            const key = name.toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              out.push(name);
+            }
+          });
+        return out;
+      }
+
+      function refreshExclusionSelects() {
+        const names = parseNames(namesEl.value);
+        const opts = names
+          .map((n) => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`)
+          .join("");
+        exA.innerHTML = opts;
+        exB.innerHTML = opts;
+        if (names.length >= 2) exB.selectedIndex = 1;
+      }
+
+      function renderExclusions() {
+        exclusionList.innerHTML = exclusions
+          .map(
+            (e, i) =>
+              `<li>${escapeHtml(e.a)} ≠ ${escapeHtml(e.b)} <button type="button" data-i="${i}" aria-label="Remove">×</button></li>`
+          )
+          .join("");
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      function escapeAttr(s) {
+        return escapeHtml(s).replace(/'/g, "&#39;");
+      }
+
+      function b64urlEncode(obj) {
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = "";
+        bytes.forEach((b) => (bin += String.fromCharCode(b)));
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      function b64urlDecode(str) {
+        const pad = str.length % 4 === 0 ? "" : "=".repeat(4 - (str.length % 4));
+        const b64 = str.replace(/-/g, "+").replace(/_/g, "/") + pad;
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      function exclusionKey(a, b) {
+        return a.toLowerCase() + "||" + b.toLowerCase();
+      }
+
+      function buildExclusionSet(list) {
+        const set = new Set();
+        list.forEach((e) => {
+          set.add(exclusionKey(e.a, e.b));
+          set.add(exclusionKey(e.b, e.a));
+        });
+        return set;
+      }
+
+      function drawAssignments(names, exclusionPairs) {
+        const n = names.length;
+        const blocked = buildExclusionSet(exclusionPairs);
+        for (let attempt = 0; attempt < 8000; attempt++) {
+          const recipients = names.slice();
+          for (let i = n - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = recipients[i];
+            recipients[i] = recipients[j];
+            recipients[j] = tmp;
+          }
+          let ok = true;
+          for (let i = 0; i < n; i++) {
+            if (recipients[i] === names[i]) {
+              ok = false;
+              break;
+            }
+            if (blocked.has(exclusionKey(names[i], recipients[i]))) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) {
+            const map = {};
+            names.forEach((g, i) => {
+              map[g] = recipients[i];
+            });
+            return map;
+          }
+        }
+        return null;
+      }
+
+      function recipientUrl(you, giveTo, id) {
+        const payload = b64urlEncode({ v: 1, t: "r", you, giveTo, id });
+        return location.origin + location.pathname + "#r=" + payload;
+      }
+
+      function organizerUrl(state) {
+        const payload = b64urlEncode({
+          v: 1,
+          t: "o",
+          id: state.id,
+          names: state.names,
+          exclusions: state.exclusions,
+          map: state.map,
+        });
+        return location.origin + location.pathname + "#o=" + payload;
+      }
+
+      function renderResults(state) {
+        lastDraw = state;
+        resultList.innerHTML = "";
+        if (!state || !state.map) {
+          resultEmpty.classList.remove("hidden");
+          copyAllBtn.classList.add("hidden");
+          saveOrgBtn.classList.add("hidden");
+          return;
+        }
+        resultEmpty.classList.add("hidden");
+        copyAllBtn.classList.remove("hidden");
+        saveOrgBtn.classList.remove("hidden");
+        state.names.forEach((name) => {
+          const giveTo = state.map[name];
+          const url = recipientUrl(name, giveTo, state.id);
+          const li = document.createElement("li");
+          li.innerHTML =
+            `<div><div class="who">${escapeHtml(name)}</div>` +
+            `<div class="meta">opens only their match</div></div>`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-ghost btn-small";
+          btn.textContent = "Copy link";
+          btn.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(url);
+            btn.textContent = "Copied";
+            setTimeout(() => (btn.textContent = "Copy link"), 1200);
+          });
+          li.appendChild(btn);
+          resultList.appendChild(li);
+        });
+        try {
+          localStorage.setItem("drawslip_last", JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function showOrganizerView() {
+        $("organizer-hero").classList.remove("hidden");
+        $("organizer-app").classList.remove("hidden");
+        $("how").classList.remove("hidden");
+        $("faq").classList.remove("hidden");
+        $("recipient-view").classList.add("hidden");
+      }
+
+      function showRecipient(data) {
+        $("organizer-hero").classList.add("hidden");
+        $("organizer-app").classList.add("hidden");
+        $("how").classList.add("hidden");
+        $("faq").classList.add("hidden");
+        $("recipient-view").classList.remove("hidden");
+        $("r-you").textContent = data.you;
+        $("r-gift").textContent = data.giveTo;
+      }
+
+      function restoreOrganizer(data) {
+        showOrganizerView();
+        namesEl.value = (data.names || []).join("\n");
+        exclusions = Array.isArray(data.exclusions) ? data.exclusions.slice() : [];
+        refreshExclusionSelects();
+        renderExclusions();
+        renderResults({
+          id: data.id || cryptoRandomId(),
+          names: data.names || [],
+          exclusions,
+          map: data.map || null,
+        });
+        showMsg("Organizer view restored from link.", "ok");
+      }
+
+      function cryptoRandomId() {
+        if (window.crypto && crypto.getRandomValues) {
+          const a = new Uint8Array(8);
+          crypto.getRandomValues(a);
+          return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+        }
+        return String(Date.now());
+      }
+
+      function bootFromHash(options) {
+        const allowStorage = !options || options.allowStorage !== false;
+        const hash = location.hash || "";
+        if (hash.startsWith("#r=")) {
+          try {
+            const data = b64urlDecode(hash.slice(3));
+            if (data && data.t === "r" && data.you && data.giveTo) {
+              showRecipient(data);
+              return true;
+            }
+          } catch (_) {
+            showOrganizerView();
+            showMsg("This personal link looks broken.", "error");
+          }
+          return false;
+        }
+        if (hash.startsWith("#o=")) {
+          try {
+            const data = b64urlDecode(hash.slice(3));
+            if (data && data.t === "o" && data.map) {
+              restoreOrganizer(data);
+              return true;
+            }
+          } catch (_) {
+            showOrganizerView();
+            showMsg("This organizer link looks broken.", "error");
+          }
+          return false;
+        }
+        showOrganizerView();
+        if (allowStorage) {
+          try {
+            const raw = localStorage.getItem("drawslip_last");
+            if (raw) {
+              const data = JSON.parse(raw);
+              if (data && data.map) restoreOrganizer(data);
+            }
+          } catch (_) {}
+        }
+        return false;
+      }
+
+      namesEl.addEventListener("input", () => {
+        refreshExclusionSelects();
+        clearMsg();
+      });
+
+      $("add-exclusion").addEventListener("click", () => {
+        const a = exA.value;
+        const b = exB.value;
+        if (!a || !b) return;
+        if (a === b) {
+          showMsg("Pick two different people.", "error");
+          return;
+        }
+        const exists = exclusions.some(
+          (e) =>
+            (e.a === a && e.b === b) ||
+            (e.a === b && e.b === a)
+        );
+        if (exists) {
+          showMsg("That exclusion is already listed.", "error");
+          return;
+        }
+        exclusions.push({ a, b });
+        renderExclusions();
+        clearMsg();
+      });
+
+      exclusionList.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("button[data-i]");
+        if (!btn) return;
+        exclusions.splice(Number(btn.dataset.i), 1);
+        renderExclusions();
+      });
+
+      $("draw-btn").addEventListener("click", () => {
+        const names = parseNames(namesEl.value);
+        if (names.length < 3) {
+          showMsg("Add at least 3 unique names.", "error");
+          return;
+        }
+        const validEx = exclusions.filter(
+          (e) => names.includes(e.a) && names.includes(e.b)
+        );
+        exclusions = validEx;
+        renderExclusions();
+        const map = drawAssignments(names, validEx);
+        if (!map) {
+          showMsg(
+            "Could not find a valid draw with these exclusions. Remove a rule and try again.",
+            "error"
+          );
+          renderResults(null);
+          return;
+        }
+        const state = {
+          id: cryptoRandomId(),
+          names,
+          exclusions: validEx,
+          map,
+        };
+        renderResults(state);
+        history.replaceState(null, "", "#o=" + b64urlEncode({
+          v: 1,
+          t: "o",
+          id: state.id,
+          names: state.names,
+          exclusions: state.exclusions,
+          map: state.map,
+        }));
+        showMsg("Draw complete. Copy a private link for each person.", "ok");
+      });
+
+      $("reset-btn").addEventListener("click", () => {
+        namesEl.value = "";
+        exclusions = [];
+        renderExclusions();
+        refreshExclusionSelects();
+        renderResults(null);
+        clearMsg();
+        history.replaceState(null, "", location.pathname);
+        try { localStorage.removeItem("drawslip_last"); } catch (_) {}
+      });
+
+      copyAllBtn.addEventListener("click", async () => {
+        if (!lastDraw) return;
+        const lines = lastDraw.names.map(
+          (name) => name + ": " + recipientUrl(name, lastDraw.map[name], lastDraw.id)
+        );
+        await navigator.clipboard.writeText(lines.join("\n"));
+        copyAllBtn.textContent = "Copied all";
+        setTimeout(() => (copyAllBtn.textContent = "Copy all links"), 1200);
+      });
+
+      saveOrgBtn.addEventListener("click", async () => {
+        if (!lastDraw) return;
+        await navigator.clipboard.writeText(organizerUrl(lastDraw));
+        saveOrgBtn.textContent = "Copied";
+        setTimeout(() => (saveOrgBtn.textContent = "Copy organizer restore link"), 1200);
+      });
+
+      // style selects like inputs
+      [exA, exB].forEach((el) => {
+        el.style.width = "100%";
+        el.style.border = "1px solid var(--line)";
+        el.style.background = "#fffdf8";
+        el.style.borderRadius = "12px";
+        el.style.padding = "0.8rem 0.9rem";
+        el.style.color = "var(--ink)";
+      });
+
+      refreshExclusionSelects();
+      window.addEventListener("hashchange", () => bootFromHash({ allowStorage: false }));
+      bootFromHash({ allowStorage: true });
+    })();
+  </script>
+</body>
+</html>
