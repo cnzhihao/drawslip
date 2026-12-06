@@ -4,28 +4,74 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Gift Exchange Generator — No Email Required | Drawslip</title>
-  <meta name="description" content="Free gift exchange generator with no email. Randomly assign gift recipients, set exclusions, and share private links. Same Drawslip engine as our Secret Santa tool." />
+  <meta name="description" content="Free gift exchange generator with no email. Assign recipients, set exclusions, share private links. Same Drawslip engine as Secret Santa." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://secretsantaslip.online/gift-exchange-generator/" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Drawslip" />
   <meta property="og:title" content="Gift Exchange Generator — No Email Required" />
   <meta property="og:description" content="Run an office or friend gift exchange without collecting emails. Private links, exclusions, free." />
   <meta property="og:url" content="https://secretsantaslip.online/gift-exchange-generator/" />
   <meta property="og:image" content="https://secretsantaslip.online/assets/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Gift Exchange Generator — No Email Required" />
+  <meta name="twitter:description" content="Free no-email gift exchange draw with private links and exclusions." />
+  <meta name="twitter:image" content="https://secretsantaslip.online/assets/og.png" />
   <link rel="preload" href="../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../assets/styles.css" />
-  <script type="application/ld+json">
+    <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Drawslip Gift Exchange Generator",
-    "url": "https://secretsantaslip.online/gift-exchange-generator/",
-    "applicationCategory": "UtilitiesApplication",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "A free gift exchange generator that needs no email address. Supports exclusions and private result links."
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Drawslip",
+        "alternateName": ["Drawslip Gift Exchange Generator", "Gift Exchange Generator"],
+        "url": "https://secretsantaslip.online/gift-exchange-generator/",
+        "applicationCategory": "UtilitiesApplication",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "A free gift exchange generator that needs no email address. Supports exclusions and private result links."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is this gift exchange generator free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Drawslip is free for groups of 3 to 100 people, with no signup and no email collection."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I block two people from matching?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Add them as an exclusion before you draw. Exclusions are mutual."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do participants need accounts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. They only open the private link you send them."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is this the same as your Secret Santa tool?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Same engine, different page title and wording for people who search for gift exchange generator no email."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
 </head>
@@ -44,7 +90,7 @@
     <section class="hero" id="organizer-hero">
       <h1>Gift exchange generator — no email needed</h1>
       <p class="lead">A gift exchange generator randomly assigns each person one recipient so everyone buys exactly one gift. Drawslip does that without collecting email addresses or forcing anyone to create an account.</p>
-      <p class="updated">Last updated: 2026-12-06 · Same engine as our Secret Santa tool · 3–100 people</p>
+      <p class="updated">Last updated: 2026-12-05 · Same engine as our Secret Santa tool · 3–100 people</p>
     </section>
 
     <div class="layout" id="organizer-app">

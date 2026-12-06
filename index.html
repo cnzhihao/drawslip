@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Secret Santa Generator — No Email Required | Drawslip</title>
-  <meta name="description" content="Free secret santa generator with no email and no signup. Add 3–100 names, set exclusions, draw once, and share one private link per person. Runs in your browser." />
+  <meta name="description" content="Free secret santa generator with no email or signup. Add 3–100 names, set exclusions, draw once, and share private links. Runs in your browser." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://secretsantaslip.online/" />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
@@ -21,13 +21,19 @@
   <link rel="preload" href="./assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./assets/styles.css" />
-  <script type="application/ld+json">
+    <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebSite",
+        "name": "Drawslip",
+        "url": "https://secretsantaslip.online/"
+      },
+      {
         "@type": "WebApplication",
-        "name": "Drawslip Secret Santa Generator",
+        "name": "Drawslip",
+        "alternateName": ["Drawslip Secret Santa Generator", "Secret Santa Generator"],
         "url": "https://secretsantaslip.online/",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Any",
@@ -122,8 +128,8 @@
 
     <section class="hero" id="organizer-hero">
       <h1>Secret Santa generator — no email needed</h1>
-      <p class="lead">A Secret Santa generator is a tool that randomly assigns each person in a group one other person to buy a gift for. Most tools require an email address for every participant; Drawslip does not.</p>
-      <p class="updated">Last updated: 2026-12-06 · Supports 3–100 people · Names stay in your browser</p>
+      <p class="lead">Drawslip is a free secret santa generator that runs entirely in your browser — no email, no signup. A Secret Santa generator randomly assigns each person in a group one other person to buy a gift for; most tools require an email address for every participant, but Drawslip does not.</p>
+      <p class="updated">Last updated: 2026-12-05 · Supports 3–100 people · Names stay in your browser</p>
     </section>
 
     <div class="layout" id="organizer-app">
@@ -326,7 +332,7 @@
     </div>
 
     <footer>
-      Drawslip on secretsantaslip.com · Free secret santa generator with no email · Runs fully in your browser
+      © 2026 Drawslip · secretsantaslip.online · Free secret santa generator with no email · Runs fully in your browser
     </footer>
   </div>
   <script src="./assets/app.js"></script>
