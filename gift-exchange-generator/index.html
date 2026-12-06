@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Gift Exchange Generator — No Email Required | Drawslip</title>
-  <meta name="description" content="Free gift exchange generator with no email. Assign recipients, set exclusions, share private links. Same Drawslip engine as Secret Santa." />
+  <meta name="description" content="Free gift exchange generator with no email. Assign recipients, set exclusions, share private links. Same engine as Drawslip Secret Santa." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://secretsantaslip.online/gift-exchange-generator/" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
@@ -39,6 +39,14 @@
         "mainEntity": [
           {
             "@type": "Question",
+            "name": "Can I run a gift exchange without collecting emails?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Drawslip is a gift exchange generator with no email: you paste names, draw once, and share private links in Slack, WhatsApp, or text."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Is this gift exchange generator free?",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -47,10 +55,10 @@
           },
           {
             "@type": "Question",
-            "name": "Can I block two people from matching?",
+            "name": "How do you stop two people from matching?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Add them as an exclusion before you draw. Exclusions are mutual."
+              "text": "Add them as an exclusion before you draw. Exclusions are mutual, so neither person will be assigned to the other."
             }
           },
           {
@@ -58,7 +66,23 @@
             "name": "Do participants need accounts?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. They only open the private link you send them."
+              "text": "No. They only open the private link you send them. No account and no email confirmation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the minimum number of people?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Three. With only two people the draw is forced and exclusions usually cannot work."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use this for white elephant?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Only if you still want assigned buyers. Classic white elephant uses a steal pile and may not need an assignment generator."
             }
           },
           {
@@ -66,7 +90,15 @@
             "name": "Is this the same as your Secret Santa tool?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Same engine, different page title and wording for people who search for gift exchange generator no email."
+              "text": "Yes. Same browser-side engine, different page title and wording for people who search for gift exchange generator no email."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where are the names stored?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In your browser and inside the private links you share. Drawslip does not upload the roster to a server."
             }
           }
         ]
@@ -89,8 +121,8 @@
 
     <section class="hero" id="organizer-hero">
       <h1>Gift exchange generator — no email needed</h1>
-      <p class="lead">A gift exchange generator randomly assigns each person one recipient so everyone buys exactly one gift. Drawslip does that without collecting email addresses or forcing anyone to create an account.</p>
-      <p class="updated">Last updated: 2026-12-05 · Same engine as our Secret Santa tool · 3–100 people</p>
+      <p class="lead">A gift exchange generator is a tool that randomly assigns each person in a group one other person to buy a gift for. Most tools require an email address for every participant; Drawslip does not. Paste names, set exclusions if you need them, then share one private link per person.</p>
+      <p class="updated">Last updated: 2026-12-06 · Drawslip · Same engine as our Secret Santa tool · 3–100 people · Free</p>
     </section>
 
     <div class="layout" id="organizer-app">
@@ -164,48 +196,109 @@
 
     <div id="content">
       <section class="section">
-        <h2>When to use a gift exchange generator instead of Secret Santa wording</h2>
-        <p>Some groups search for a gift exchange generator because they run year-round office swaps, birthday rotations, or non-Christmas parties. The mechanics are the same as Secret Santa: one giver, one recipient, optional exclusions, and a way to share results privately.</p>
-        <p>Drawslip keeps both labels. Use this page when your invite says “gift exchange.” Use the <a href="../">Secret Santa generator</a> when your invite uses Christmas language. Both pages share the same browser-side draw.</p>
+        <h2>Gift exchange rules, exclusions and repeats</h2>
+        <p>A fair gift exchange draw never assigns someone to themselves. Drawslip enforces that automatically. Groups of three or more work best; with only two people the result is forced and exclusions usually fail.</p>
+        <p>Use exclusions when two people should not match—partners, roommates, managers and reports, or anyone who already bought for each other last year. Add those pairs before you click draw. If a draw feels wrong, clear and redraw; links only matter after you start sharing them.</p>
+        <p>Agree on budget, deadline, and whether wish lists are optional before you send links. The generator only handles the assignment. Shopping, shipping, and the party night stay with your group chat.</p>
       </section>
 
       <section class="section">
-        <h2>Office gift exchange without collecting work emails</h2>
-        <p>Collecting personal or work emails just to assign recipients creates friction. A no-email gift exchange generator lets the organizer keep the roster in a spreadsheet or Slack channel, paste names here, and distribute links in the same channel people already use.</p>
-        <p>Exclusions help when two people on the same team should not match, or when last year’s pairing should not repeat. Add those pairs before you draw.</p>
+        <h2>Email-based tools vs a no-email gift exchange generator</h2>
+        <p>Many gift exchange sites email every participant a result. That works when everyone shares an inbox and is willing to sign up. It breaks down when people use Slack only, refuse work-email blasts, or never finish confirming their address.</p>
+        <table class="compare">
+          <thead>
+            <tr><th></th><th>Typical email tool</th><th>Drawslip</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Needs email for every person</td><td>Yes</td><td>No</td></tr>
+            <tr><td>Account or signup</td><td>Often</td><td>No</td></tr>
+            <tr><td>Roster stored on a server</td><td>Usually</td><td>No — browser + links</td></tr>
+            <tr><td>Exclusions / block pairs</td><td>Varies</td><td>Yes</td></tr>
+            <tr><td>Private link per person</td><td>Sometimes</td><td>Yes</td></tr>
+            <tr><td>Price</td><td>Free–paid</td><td>Free</td></tr>
+          </tbody>
+        </table>
+        <p>If your invite already says “gift exchange” and your roster lives in a spreadsheet, a no-email gift exchange generator is usually faster than chasing confirmations.</p>
+      </section>
+
+      <section class="section">
+        <h2>Privacy: names never leave your browser</h2>
+        <p>Drawslip runs the draw in your browser. The name list is not uploaded to our servers for matching. Each private link encodes that person’s own result so they can open it later without logging in.</p>
+        <p>Treat the organizer restore link like a password: anyone who has it can see the full assignment. Share participant links one-to-one. If a link leaks, redraw and send new links.</p>
+      </section>
+
+      <section class="section">
+        <h2>When to use gift exchange wording instead of Secret Santa</h2>
+        <p>Some groups search for a gift exchange generator because they run year-round office swaps, birthday rotations, or non-Christmas parties. The mechanics match Secret Santa: one giver, one recipient, optional exclusions, and private results.</p>
+        <p>Drawslip keeps both labels on purpose. Use this page when your invite says “gift exchange.” Use the <a href="../">Secret Santa generator</a> when the invite uses Christmas language. Both pages share the same browser-side engine so you are not maintaining two products.</p>
+      </section>
+
+      <section class="section">
+        <h2>Office gift exchange, family parties, and friend groups</h2>
+        <p><strong>Office.</strong> Collecting personal or work emails just to assign recipients creates friction and privacy questions. Keep the roster in Slack or a shared sheet, paste names here, and drop private links in the same channel people already use. Exclusions help when two teammates should not match or when last year’s pairing should not repeat.</p>
+        <p><strong>Family.</strong> Multi-household parties often need exclusions for partners or parents buying for young kids. A no-email flow works when relatives are on different messaging apps and will not all join the same signup form.</p>
+        <p><strong>Friends.</strong> Roommate groups and Discord servers usually already chat somewhere else. Draw once, paste links into the thread, and skip another account nobody wants.</p>
+        <p>Remote teams often prefer assigned gift exchanges over steal games because shipping addresses and budgets are easier when everyone knows their recipient early. A no-email generator fits that workflow: you do not wait on missing email confirmations before shopping starts.</p>
       </section>
 
       <section class="section">
         <h2>Gift exchange vs white elephant</h2>
         <p>A classic gift exchange assignment tells each person who they are buying for ahead of time. White elephant is usually a party game with stealing and a pile of wrapped gifts. If you only need the assignment step, Drawslip is enough. If your event is steal-style white elephant, you may not need a generator at all—unless you still want a random order of players.</p>
-        <p>Remote teams often prefer assigned gift exchanges because shipping addresses and budgets are easier when everyone knows their recipient early. A no-email generator fits that workflow: the organizer does not need to chase missing email confirmations before the shopping window opens.</p>
+        <p>If people search “gift exchange generator no email” they usually want the assignment style. Keep white elephant as a separate party plan unless your group explicitly mixes both.</p>
+      </section>
+
+      <section class="section">
+        <h2>Quick checklist before you share links</h2>
+        <ul class="checklist">
+          <li>At least three unique names; spelling matches how people expect to see themselves.</li>
+          <li>Exclusions added for partners, repeats, or other blocked pairs.</li>
+          <li>Budget and deadline agreed in your chat before shopping starts.</li>
+          <li>Organizer restore link saved somewhere private.</li>
+          <li>Participant links sent one-to-one, not in a public channel everyone can open.</li>
+        </ul>
       </section>
 
       <section class="section" id="faq">
         <h2>FAQ</h2>
         <details class="faq" open>
+          <summary>Can I run a gift exchange without collecting emails?</summary>
+          <p>Yes. Drawslip is a gift exchange generator with no email: you paste names, draw once, and share private links in Slack, WhatsApp, or text.</p>
+        </details>
+        <details class="faq">
           <summary>Is this gift exchange generator free?</summary>
           <p>Yes. Drawslip is free for groups of 3 to 100 people, with no signup and no email collection.</p>
         </details>
         <details class="faq">
-          <summary>Can I block two people from matching?</summary>
-          <p>Yes. Add them as an exclusion before you draw. Exclusions are mutual.</p>
+          <summary>How do you stop two people from matching?</summary>
+          <p>Add them as an exclusion before you draw. Exclusions are mutual, so neither person will be assigned to the other.</p>
         </details>
         <details class="faq">
           <summary>Do participants need accounts?</summary>
-          <p>No. They only open the private link you send them.</p>
+          <p>No. They only open the private link you send them. No account and no email confirmation.</p>
+        </details>
+        <details class="faq">
+          <summary>What is the minimum number of people?</summary>
+          <p>Three. With only two people the draw is forced and exclusions usually cannot work.</p>
+        </details>
+        <details class="faq">
+          <summary>Can I use this for white elephant?</summary>
+          <p>Only if you still want assigned buyers. Classic white elephant uses a steal pile and may not need an assignment generator.</p>
         </details>
         <details class="faq">
           <summary>Is this the same as your Secret Santa tool?</summary>
-          <p>Yes. Same engine, different page title and wording for people who search for gift exchange generator no email.</p>
+          <p>Yes. Same browser-side engine, different page title and wording for people who search for gift exchange generator no email.</p>
+        </details>
+        <details class="faq">
+          <summary>Where are the names stored?</summary>
+          <p>In your browser and inside the private links you share. Drawslip does not upload the roster to a server.</p>
         </details>
       </section>
 
       <section class="section">
-        <h2>Related</h2>
+        <h2>More Drawslip tools</h2>
         <div class="site-links">
           <a href="../">Secret Santa generator — no email</a>
-          <a href="./#tool">Gift exchange tool</a>
+          <a href="./#tool">Gift exchange tool (this page)</a>
         </div>
       </section>
     </div>
