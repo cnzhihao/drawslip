@@ -15,10 +15,11 @@
   const buyPackBtn = $("buy-pack");
   const packStatus = $("pack-status");
 
-  // Dodo Payments static link: create a one-time $1.99 product in the dashboard, paste pdt_… here.
+  // Dodo Payments static link (live product imported 2026-12-06).
   // Docs: https://docs.dodopayments.com/developer-resources/integration-guide#payment-links
-  const PACK_PRODUCT_ID = ""; // e.g. pdt_xxxxx
-  const PACK_CHECKOUT_HOST = "https://checkout.dodopayments.com"; // test: https://test.checkout.dodopayments.com
+  // Test twin: pdt_0NtVBTPZRCDUgaNW4Lr1C on https://test.checkout.dodopayments.com
+  const PACK_PRODUCT_ID = "pdt_0NtVBiXUHYddArGcWYa6w";
+  const PACK_CHECKOUT_HOST = "https://checkout.dodopayments.com";
   const PACK_STORAGE_KEY = "drawslip_pack_v1";
 
   function packPaymentUrl() {
