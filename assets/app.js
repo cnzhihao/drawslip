@@ -18,9 +18,11 @@
   // Dodo Payments static link (live product imported 2026-12-06).
   // Docs: https://docs.dodopayments.com/developer-resources/integration-guide#payment-links
   // Test twin: pdt_0NtVBTPZRCDUgaNW4Lr1C on https://test.checkout.dodopayments.com
+  // Fulfillment: CF Worker verifies payment.succeeded webhook → KV → /check
   const PACK_PRODUCT_ID = "pdt_0NtVBiXUHYddArGcWYa6w";
   const PACK_CHECKOUT_HOST = "https://checkout.dodopayments.com";
   const PACK_STORAGE_KEY = "drawslip_pack_v1";
+  const PACK_API_BASE = "https://drawslip-pack.zhcnzhihao.workers.dev";
 
   function packPaymentUrl() {
     if (!PACK_PRODUCT_ID) return "";
@@ -50,6 +52,45 @@
       localStorage.setItem(PACK_STORAGE_KEY, "1");
     } catch (_) {}
     syncPackUi();
+  }
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  async function checkPackPayment(paymentId) {
+    if (!PACK_API_BASE || !paymentId) return false;
+    const url = PACK_API_BASE.replace(/\/$/, "") + "/check?payment_id=" + encodeURIComponent(paymentId);
+    const res = await fetch(url, { method: "GET", credentials: "omit" });
+    if (!res.ok) return false;
+    const data = await res.json().catch(() => null);
+    return Boolean(data && data.unlocked);
+  }
+
+  /** Poll Worker until webhook has written payment_id into KV (or timeout). */
+  async function verifyAndUnlock(paymentId) {
+    const attempts = 8;
+    const gapMs = 1500;
+    showMsg("Confirming Organizer Pack payment…", "ok");
+    for (let i = 0; i < attempts; i++) {
+      try {
+        if (await checkPackPayment(paymentId)) {
+          setPackUnlocked();
+          history.replaceState(null, "", location.pathname + location.hash);
+          showMsg(
+            "Organizer Pack unlocked on this browser. Draw again to mint unbranded links, then export.",
+            "ok"
+          );
+          return true;
+        }
+      } catch (_) {}
+      if (i < attempts - 1) await sleep(gapMs);
+    }
+    showMsg(
+      "Payment received, but unlock is still confirming. Keep this page’s payment_id link and refresh in a minute — do not clear the URL yet.",
+      "error"
+    );
+    return false;
   }
 
   function syncPackUi() {
@@ -488,18 +529,16 @@
     });
   }
 
-  try {
-    const params = new URLSearchParams(location.search);
-    const packFlag = params.get("pack");
-    const payStatus = params.get("status");
-    // Soft unlock for static-site probe: Dodo redirects with status=succeeded (+ payment_id).
-    // True fulfillment should use a verified payment.succeeded webhook when a server exists.
-    if (packFlag === "1" || packFlag === "ok" || payStatus === "succeeded") {
-      setPackUnlocked();
-      history.replaceState(null, "", location.pathname + location.hash);
-      showMsg("Organizer Pack unlocked on this browser. Draw again to mint unbranded links, then export.", "ok");
-    }
-  } catch (_) {}
+  // Return URL is a UI hint only. Unlock only after Worker /check confirms webhook wrote KV.
+  (async () => {
+    try {
+      const params = new URLSearchParams(location.search);
+      const paymentId = (params.get("payment_id") || "").trim();
+      if (paymentId && /^pay_[A-Za-z0-9_-]+$/.test(paymentId)) {
+        await verifyAndUnlock(paymentId);
+      }
+    } catch (_) {}
+  })();
 
   refreshExclusionSelects();
   syncPackUi();

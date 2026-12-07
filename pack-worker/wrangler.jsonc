@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "drawslip-pack",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "vars": {
+    "PACK_PRODUCT_IDS": "pdt_0NtVBiXUHYddArGcWYa6w,pdt_0NtVBTPZRCDUgaNW4Lr1C",
+    "ALLOWED_ORIGINS": "https://secretsantaslip.online,https://www.secretsantaslip.online,https://cnzhihao.github.io"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "PACK_KV",
+      "id": "3a4cc6adc54b4bb3b0fca326017e7058",
+      "preview_id": "723d349c88924ad19de8a6cddd9ad059"
+    }
+  ]
+  // Secrets (set after deploy login):
+  //   wrangler secret put DODO_PAYMENTS_WEBHOOK_KEY
+}
