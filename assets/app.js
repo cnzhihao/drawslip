@@ -287,7 +287,6 @@
       resultEmpty.classList.remove("hidden");
       copyAllBtn.classList.add("hidden");
       saveOrgBtn.classList.add("hidden");
-      if (exportPackBtn) exportPackBtn.classList.add("hidden");
       syncPackUi();
       return;
     }
