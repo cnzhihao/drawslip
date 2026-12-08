@@ -11,7 +11,10 @@
   const resultEmpty = $("result-empty");
   const copyAllBtn = $("copy-all");
   const saveOrgBtn = $("save-organizer");
-  const exportPackBtn = $("export-pack");
+  const packTools = $("pack-tools");
+  const exportCardsBtn = $("export-cards");
+  const exportCsvBtn = $("export-csv");
+  const copyMessagesBtn = $("copy-messages");
   const buyPackBtn = $("buy-pack");
   const packStatus = $("pack-status");
 
@@ -78,7 +81,7 @@
           setPackUnlocked();
           history.replaceState(null, "", location.pathname + location.hash);
           showMsg(
-            "Organizer Pack unlocked on this browser. Draw again to mint unbranded links, then export.",
+            "Organizer Pack unlocked. Draw again for unbranded links, then use Print cards / CSV / chat messages.",
             "ok"
           );
           return true;
@@ -95,10 +98,11 @@
 
   function syncPackUi() {
     const unlocked = hasPack();
+    const ready = unlocked && lastDraw && lastDraw.map;
     if (packStatus) {
       packStatus.textContent = unlocked
-        ? "Organizer Pack unlocked on this browser — export and unbranded recipient links are on."
-        : "Organizer Pack ($1.99 once): printable export + unbranded recipient pages. Core draw stays free.";
+        ? "Organizer Pack unlocked — print cards, download CSV, copy chat messages, and unbranded recipient pages are on."
+        : "Organizer Pack ($1.99 once): print slips, download CSV, copy chat messages, unbranded pages. Core draw stays free.";
     }
     if (buyPackBtn) {
       buyPackBtn.classList.toggle("hidden", unlocked);
@@ -106,9 +110,37 @@
         ? "Buy Organizer Pack — $1.99"
         : "Buy Organizer Pack — set Dodo product";
     }
-    if (exportPackBtn) {
-      exportPackBtn.classList.toggle("hidden", !(unlocked && lastDraw && lastDraw.map));
+    if (packTools) {
+      packTools.classList.toggle("hidden", !ready);
     }
+  }
+
+  function packRows() {
+    if (!lastDraw || !lastDraw.map) return [];
+    return lastDraw.names.map((name) => {
+      const giveTo = lastDraw.map[name];
+      const url = recipientUrl(name, giveTo, lastDraw.id);
+      return { name, giveTo, url };
+    });
+  }
+
+  function csvEscape(value) {
+    const s = String(value == null ? "" : value);
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function downloadTextFile(filename, text, mime) {
+    const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 0);
   }
 
   function showMsg(text, type) {
@@ -312,28 +344,93 @@
     if (brand) brand.classList.toggle("hidden", debrand);
   }
 
-  function exportPrintable() {
-    if (!lastDraw || !lastDraw.map || !hasPack()) return;
-    const rows = lastDraw.names
-      .map((name) => {
-        const url = recipientUrl(name, lastDraw.map[name], lastDraw.id);
-        return `<tr><td>${escapeHtml(name)}</td><td style="word-break:break-all">${escapeHtml(url)}</td></tr>`;
+  function exportPrintCards() {
+    if (!hasPack()) return;
+    const rows = packRows();
+    if (!rows.length) return;
+    const cards = rows
+      .map((row) => {
+        return (
+          `<article class="card">` +
+          `<p class="label">Private slip for</p>` +
+          `<h2>${escapeHtml(row.name)}</h2>` +
+          `<p class="hint">Scan or open your link. Only you should open this.</p>` +
+          `<img class="qr" data-qr="${escapeHtml(row.url)}" alt="QR for ${escapeHtml(row.name)}" width="128" height="128" />` +
+          `<p class="url">${escapeHtml(row.url)}</p>` +
+          `</article>`
+        );
       })
       .join("");
     const html =
-      `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Drawslip export</title>` +
-      `<style>body{font:14px/1.4 system-ui,sans-serif;padding:24px}table{border-collapse:collapse;width:100%}` +
-      `td,th{border:1px solid #ccc;padding:8px;text-align:left}h1{font-size:18px}</style></head><body>` +
-      `<h1>Private links (print or copy)</h1><p>Each person only opens their own link.</p>` +
-      `<table><thead><tr><th>Name</th><th>Private link</th></tr></thead><tbody>${rows}</tbody></table>` +
-      `<script>window.onload=function(){window.print()}<\/script></body></html>`;
+      `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Drawslip printable cards</title>` +
+      `<style>` +
+      `*{box-sizing:border-box}body{font:14px/1.45 Georgia,serif;margin:0;padding:16px;color:#1a1a1a}` +
+      `h1{font-size:18px;margin:0 0 8px} .lede{color:#555;margin:0 0 16px}` +
+      `.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}` +
+      `.card{border:1px solid #bbb;border-radius:12px;padding:14px;break-inside:avoid;page-break-inside:avoid;min-height:240px}` +
+      `.label{text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:#666;margin:0 0 4px}` +
+      `h2{font-size:22px;margin:0 0 8px} .hint{margin:0 0 10px;color:#444}` +
+      `.qr{display:block;width:128px;height:128px;margin:0 0 10px;background:#f3f3f3}` +
+      `.url{font:12px/1.35 ui-monospace,Menlo,monospace;word-break:break-all;margin:0}` +
+      `@media print{body{padding:0}.lede{display:none}.grid{gap:10px}.card{border-color:#999}}` +
+      `</style></head><body>` +
+      `<h1>Printable private slips</h1>` +
+      `<p class="lede">Cut or fold each card. Give each person only their own slip.</p>` +
+      `<div class="grid">${cards}</div>` +
+      `<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"><\/script>` +
+      `<script>` +
+      `(async function(){` +
+      `var imgs=[].slice.call(document.querySelectorAll("[data-qr]"));` +
+      `if(window.QRCode){await Promise.all(imgs.map(function(img){` +
+      `return QRCode.toDataURL(img.getAttribute("data-qr"),{width:128,margin:1,errorCorrectionLevel:"M"})` +
+      `.then(function(url){img.src=url;});}));}` +
+      `window.print();` +
+      `})();` +
+      `<\/script></body></html>`;
     const w = window.open("", "_blank");
     if (!w) {
-      showMsg("Allow pop-ups to export the printable page.", "error");
+      showMsg("Allow pop-ups to print cards.", "error");
       return;
     }
     w.document.write(html);
     w.document.close();
+  }
+
+  function exportCsv() {
+    if (!hasPack()) return;
+    const rows = packRows();
+    if (!rows.length) return;
+    const ok = window.confirm(
+      "Download a CSV with every name, who they buy for, and their private link?\n\nOnly keep this file if the organizer should see the full draw."
+    );
+    if (!ok) return;
+    const lines = ["name,buys_for,private_link"].concat(
+      rows.map((r) => [r.name, r.giveTo, r.url].map(csvEscape).join(","))
+    );
+    downloadTextFile("drawslip-organizer.csv", lines.join("\n") + "\n", "text/csv;charset=utf-8");
+    showMsg("CSV downloaded. Keep it private — it includes every match.", "ok");
+  }
+
+  async function copyChatMessages() {
+    if (!hasPack()) return;
+    const rows = packRows();
+    if (!rows.length) return;
+    const text = rows
+      .map(
+        (r) =>
+          "Hi " + r.name + " — open your private Secret Santa slip (only you):\n" + r.url
+      )
+      .join("\n\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      if (copyMessagesBtn) {
+        copyMessagesBtn.textContent = "Copied messages";
+        setTimeout(() => (copyMessagesBtn.textContent = "Copy chat messages"), 1200);
+      }
+      showMsg("Chat messages copied. Paste one block at a time into WhatsApp, Slack, or SMS.", "ok");
+    } catch (_) {
+      showMsg("Could not copy. Allow clipboard access and try again.", "error");
+    }
   }
 
   function restoreOrganizer(data) {
@@ -511,8 +608,16 @@
     setTimeout(() => (saveOrgBtn.textContent = "Copy organizer restore link"), 1200);
   });
 
-  if (exportPackBtn) {
-    exportPackBtn.addEventListener("click", () => exportPrintable());
+  if (exportCardsBtn) {
+    exportCardsBtn.addEventListener("click", () => exportPrintCards());
+  }
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", () => exportCsv());
+  }
+  if (copyMessagesBtn) {
+    copyMessagesBtn.addEventListener("click", () => {
+      copyChatMessages();
+    });
   }
 
   if (buyPackBtn) {

@@ -269,6 +269,16 @@ textarea:focus, input[type="text"]:focus, select:focus {
 .result-list .meta { color: var(--muted); font-size: 0.86rem; }
 .empty { color: var(--muted); font-size: 0.95rem; margin: 0.4rem 0 0; }
 
+.pack-tools {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.pack-tools-label {
+  margin: 0;
+  font-weight: 650;
+  color: var(--ink);
+}
 .pack-box {
   margin-top: 1rem;
   padding-top: 0.85rem;
