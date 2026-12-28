@@ -180,10 +180,8 @@ async function handleWebhook(request: Request, env: Env): Promise<Response> {
 
     const allowed = productIds(env);
     const bought = collectProductIds(data);
-    const match =
-      allowed.size === 0 ||
-      bought.length === 0 ||
-      bought.some((id) => allowed.has(id));
+    // Subscription payments carry no product IDs. They belong to other products on this Dodo account.
+    const match = allowed.size === 0 || bought.some((id) => allowed.has(id));
 
     if (!match) {
       return json({ received: true, skipped: "product_mismatch", products: bought });
